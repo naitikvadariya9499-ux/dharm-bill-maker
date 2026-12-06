@@ -1,0 +1,27 @@
+DHARM BILL MAKER — GitHub Cloud Build
+
+આ repository માટે તૈયાર કરેલી ફાઇલો છે. Android Studio અથવા Windows build software તમારા laptopમાં ઇન્સ્ટોલ કરવાની જરૂર નથી.
+
+UPLOAD:
+1. આ ZIP extract કરો.
+2. GitHubમાં તમે બનાવેલું dharm-bill-maker repository ખોલો.
+3. Add file → Upload files પસંદ કરો.
+4. Extract કરેલા folderની અંદરની બધી ફાઇલો અને folders drag કરીને upload areaમાં મૂકો. ખાસ કરીને .github folder પણ upload થવો જોઈએ.
+5. Commit changes દબાવો.
+
+BUILD ANDROID:
+1. Repositoryમાં Actions tab ખોલો.
+2. "Build Android APK" પસંદ કરો.
+3. Run workflow → Run workflow દબાવો.
+4. Build complete થાય ત્યાં સુધી રાહ જુઓ.
+5. Run pageની નીચે Artifactsમાંથી DHARM-BILL-MAKER-Android-APK.zip download કરો. ZIPની અંદર app-debug.apk હશે.
+
+BUILD WINDOWS:
+1. Actions tabમાં "Build Windows EXE" પસંદ કરો.
+2. Run workflow → Run workflow દબાવો.
+3. Complete થયા પછી Artifactsમાંથી DHARM-BILL-MAKER-Windows-EXE.zip download કરો. ZIPની અંદર setup .exe હશે.
+
+નોંધ:
+- Android output debug APK છે; testing માટે યોગ્ય. Public distribution માટે signed release APK જોઈએ.
+- બંને appsનો data અલગ-અલગ deviceમાં રહે છે; automatic cloud sync નથી.
+- WhatsAppમાં હાલ Gujarati bill summary prefill થાય છે. Actual PDF attach કરવા Print / Save as PDF કરીને PDF manually attach કરવો.

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#174ea6">
+<title>DHARM BILL MAKER</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--blue:#174ea6;--blue2:#2563eb;--ink:#172033;--muted:#667085;--line:#dce4f0;--bg:#f3f6fb;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink)}
+header{background:linear-gradient(120deg,#123b80,#2563eb);color:#fff;padding:22px max(18px,calc((100% - 1100px)/2));}
+header h1{margin:0;font-size:24px;letter-spacing:.5px}header p{margin:4px 0 0;color:#dbeafe}
+main{max-width:1100px;margin:22px auto;padding:0 16px 40px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+button,.btn{border:0;border-radius:10px;padding:11px 15px;background:var(--blue);color:white;font-weight:650;cursor:pointer}
+button.secondary{background:#e8effb;color:#174ea6}button.danger{background:#fee4e2;color:#b42318}
+button:disabled{opacity:.5;cursor:not-allowed}.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 5px 18px #1b3b6b0b}
+h2{font-size:18px;margin:0 0 14px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{display:block;font-size:13px;color:#475467;font-weight:650;margin-bottom:5px}
+input,textarea{width:100%;border:1px solid #cfd8e6;border-radius:9px;padding:11px;font:inherit;background:white;color:var(--ink)}
+input:focus,textarea:focus{outline:2px solid #bfdbfe;border-color:var(--blue2)}
+.field{min-width:0}.full{grid-column:1/-1}.items-head,.item{display:grid;grid-template-columns:2fr .7fr 1fr 1fr auto;gap:8px;align-items:end}
+.items-head{font-size:12px;color:var(--muted);font-weight:700;margin:8px 0}.item{margin-bottom:9px}.item button{padding:10px}
+.summary{margin-left:auto;max-width:360px}.sumrow{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)}
+.sumrow.total{font-size:20px;font-weight:800;color:var(--blue);border:0}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.muted{color:var(--muted);font-size:13px}
+.bill-list{display:grid;gap:10px}.bill-row{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:12px}
+.bill-row strong{display:block}.hidden{display:none!important}
+#preview{background:#fff;color:#111;padding:24px;max-width:760px;margin:0 auto;border:1px solid #d5dce8}
+.invoice-head{display:flex;justify-content:space-between;gap:18px;border-bottom:3px solid #174ea6;padding-bottom:16px}
+.invoice-head h1{color:#174ea6;margin:0;font-size:28px}.invoice-meta{text-align:right}
+table{width:100%;border-collapse:collapse;margin:18px 0}th{background:#eaf1fc;color:#174ea6}th,td{border:1px solid #d7dfeb;padding:9px;text-align:left}
+td.num,th.num{text-align:right}.thanks{text-align:center;margin-top:25px;color:#174ea6;font-weight:700}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.items-head{display:none}.item{grid-template-columns:1fr 1fr}.item .product{grid-column:1/-1}.item .remove{grid-column:2}.invoice-head{display:block}.invoice-meta{text-align:left;margin-top:10px}.bill-row{align-items:flex-start;flex-direction:column}.summary{max-width:none}}
+@media print{body{background:#fff}header,main>.tabs,.no-print{display:none!important}main{margin:0;padding:0;max-width:none}.panel{border:0;box-shadow:none;padding:0}#preview{border:0;max-width:none;padding:10px}}
+</style>
+</head>
+<body>
+<header><h1>DHARM BILL MAKER</h1><p>Simple billing for Dharm Collection</p></header>
+<main>
+<div class="tabs no-print">
+<button id="newTab">Create Bill</button><button class="secondary" id="historyTab">Bill History</button><button class="secondary" id="settingsTab">Shop Settings</button>
+</div>
+<section id="createView">
+<div class="panel no-print">
+<h2>Shop & customer details</h2>
+<div class="grid">
+<div class="field"><label>Shop name</label><input id="shopName" placeholder="Dharm Collection"></div>
+<div class="field"><label>Shop mobile number</label><input id="shopPhone" inputmode="tel" placeholder="Shop mobile number"></div>
+<div class="field"><label>Shop address (optional)</label><input id="shopAddress" placeholder="Shop address"></div>
+<div class="field"><label>Customer name</label><input id="customerName" placeholder="Customer name"></div>
+<div class="field"><label>Customer mobile number</label><input id="customerPhone" inputmode="tel" placeholder="Customer mobile number"></div>
+<div class="field"><label>Bill date</label><input id="billDate" type="date"></div>
+</div>
+</div>
+<div class="panel no-print">
+<h2>Products</h2>
+<div class="items-head"><span>Product name</span><span>Qty</span><span>Price (₹)</span><span>Amount</span><span></span></div>
+<div id="items"></div>
+<button class="secondary" id="addItem">+ Add product</button>
+<div class="summary">
+<div class="sumrow"><span>Subtotal</span><strong id="subtotal">₹0.00</strong></div>
+<div class="sumrow"><label for="discount" style="margin:0">Discount (₹)</label><input id="discount" type="number" min="0" value="0" style="max-width:130px;text-align:right"></div>
+<div class="sumrow total"><span>Grand Total</span><span id="grandTotal">₹0.00</span></div>
+</div>
+<div class="actions">
+<button id="saveBill">Save bill</button><button class="secondary" id="previewBill">Preview bill</button><button class="secondary" id="resetBill">Clear</button>
+</div>
+<p class="muted">Bills are saved on this device/browser. Export or back up your data before clearing browser data.</p>
+</div>
+<div class="panel hidden" id="previewPanel">
+<div id="preview"></div>
+<div class="actions no-print"><button id="printBill">Print / Save PDF</button><button id="shareBill">Share on WhatsApp</button></div>
+</div>
+</section>
+<section id="historyView" class="hidden">
+<div class="panel"><h2>Saved bills</h2><div id="billHistory" class="bill-list"></div></div>
+</section>
+<section id="settingsView" class="hidden">
+<div class="panel"><h2>Shop settings</h2><p class="muted">These details will be filled in automatically for new bills.</p>
+<div class="grid"><div><label>Shop name</label><input id="setShopName"></div><div><label>Shop mobile number</label><input id="setShopPhone"></div><div class="full"><label>Shop address</label><input id="setShopAddress"></div></div>
+<div class="actions"><button id="saveSettings">Save shop details</button><button class="secondary" id="exportData">Export bill backup</button><label class="btn" style="display:inline-block">Import backup<input id="importData" type="file" accept="application/json" hidden></label></div>
+</div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id), money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+let bills=JSON.parse(localStorage.getItem('dharmBills')||'[]');
+let settings=JSON.parse(localStorage.getItem('dharmSettings')||'{"shopName":"Dharm Collection","shopPhone":"","shopAddress":""}');
+let currentBill=null;
+function saveStore(){localStorage.setItem('dharmBills',JSON.stringify(bills));localStorage.setItem('dharmSettings',JSON.stringify(settings))}
+function today(){return new Date().toISOString().slice(0,10)}
+function addItem(name='',qty=1,price=''){let row=document.createElement('div');row.className='item';row.innerHTML=`<div class="product"><label>Product name</label><input class="pname" placeholder="e.g. T-shirt"></div><div><label>Qty</label><input class="qty" type="number" min="1" value="${qty}"></div><div><label>Price (₹)</label><input class="price" type="number" min="0" step=".01" placeholder="0"></div><div><label>Amount</label><input class="amount" readonly value="₹0.00"></div><button class="danger remove" type="button">×</button>`;row.querySelector('.pname').value=name;row.querySelector('.price').value=price;row.querySelectorAll('input').forEach(i=>i.addEventListener('input',calc));row.querySelector('.remove').onclick=()=>{row.remove();calc()};$('items').append(row);calc()}
+function getItems(){return [...$('items').children].map(r=>({name:r.querySelector('.pname').value.trim(),qty:Number(r.querySelector('.qty').value||0),price:Number(r.querySelector('.price').value||0)})).filter(x=>x.name)}
+function calc(){let sub=0;[...$('items').children].forEach(r=>{let q=Number(r.querySelector('.qty').value||0),p=Number(r.querySelector('.price').value||0),a=q*p;sub+=a;r.querySelector('.amount').value=money(a)});let disc=Math.max(0,Number($('discount').value||0));$('subtotal').textContent=money(sub);$('grandTotal').textContent=money(Math.max(0,sub-disc))}
+function switchView(which){['createView','historyView','settingsView'].forEach(x=>$(x).classList.toggle('hidden',x!==which));$('previewPanel').classList.add('hidden')}
+function fillSettings(){ $('shopName').value=settings.shopName||'';$('shopPhone').value=settings.shopPhone||'';$('shopAddress').value=settings.shopAddress||'';$('setShopName').value=settings.shopName||'';$('setShopPhone').value=settings.shopPhone||'';$('setShopAddress').value=settings.shopAddress||''}
+function collect(){let items=getItems(),subtotal=items.reduce((s,x)=>s+x.qty*x.price,0),discount=Math.max(0,Number($('discount').value||0));return {id:'DC-'+Date.now().toString().slice(-8),date:$('billDate').value||today(),shopName:$('shopName').value.trim(),shopPhone:$('shopPhone').value.trim(),shopAddress:$('shopAddress').value.trim(),customerName:$('customerName').value.trim(),customerPhone:$('customerPhone').value.trim(),items,subtotal,discount,total:Math.max(0,subtotal-discount)}}
+function invoiceHTML(b){return `<div class="invoice-head"><div><h1>${esc(b.shopName||'DHARM COLLECTION')}</h1><div>${esc(b.shopAddress||'')}</div><div>Mobile: ${esc(b.shopPhone||'')}</div></div><div class="invoice-meta"><b>SALES INVOICE</b><div>Bill: ${esc(b.id)}</div><div>Date: ${esc(b.date)}</div></div></div><p><b>Customer:</b> ${esc(b.customerName||'Walk-in customer')}<br><b>Mobile:</b> ${esc(b.customerPhone||'-')}</p><table><thead><tr><th>No.</th><th>Product</th><th class="num">Qty</th><th class="num">Price</th><th class="num">Amount</th></tr></thead><tbody>${b.items.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.name)}</td><td class="num">${x.qty}</td><td class="num">${money(x.price)}</td><td class="num">${money(x.qty*x.price)}</td></tr>`).join('')}</tbody></table><div style="margin-left:auto;max-width:280px"><div class="sumrow"><span>Subtotal</span><b>${money(b.subtotal)}</b></div><div class="sumrow"><span>Discount</span><b>${money(b.discount)}</b></div><div class="sumrow total"><span>Total</span><span>${money(b.total)}</span></div></div><div class="thanks">ખરીદી કરવા બદલ આભાર! ${esc(b.shopName||'ધર્મ કલેક્શન')} પર ફરી પધારશો.</div>`}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function preview(b){currentBill=b;$('preview').innerHTML=invoiceHTML(b);$('previewPanel').classList.remove('hidden');$('previewPanel').scrollIntoView({behavior:'smooth'})}
+$('addItem').onclick=()=>addItem();$('discount').oninput=calc;
+$('saveBill').onclick=()=>{let b=collect();if(!b.items.length){alert('Please add at least one product.');return}if(!b.shopName){alert('Please enter shop name.');return}bills.unshift(b);saveStore();preview(b);alert('Bill saved on this device.')};
+$('previewBill').onclick=()=>{let b=collect();if(!b.items.length){alert('Please add at least one product.');return}preview(b)};
+$('resetBill').onclick=()=>{if(confirm('Clear this bill?')){ $('customerName').value='';$('customerPhone').value='';$('discount').value=0;$('items').innerHTML='';addItem();$('previewPanel').classList.add('hidden')}};
+$('printBill').onclick=()=>window.print();
+$('shareBill').onclick=()=>{if(!currentBill)return;let b=currentBill;let msg=`${b.shopName} તરફથી બિલ\nબિલ નંબર: ${b.id}\nગ્રાહક: ${b.customerName}\nકુલ રકમ: ${money(b.total)}\nખરીદી કરવા બદલ આભાર! ફરી પધારશો.`;let phone=(b.customerPhone||'').replace(/\D/g,'');let url='https://wa.me/'+(phone?phone:'')+'?text='+encodeURIComponent(msg+'\\nPlease find your bill.');window.open(url,'_blank')};
+function renderHistory(){let box=$('billHistory');box.innerHTML='';if(!bills.length){box.textContent='No saved bills yet.';return}bills.forEach(b=>{let el=document.createElement('div');el.className='bill-row';el.innerHTML=`<div><strong>${esc(b.id)} · ${esc(b.customerName||'Customer')}</strong><span class="muted">${esc(b.date)} · ${money(b.total)}</span></div><div class="actions" style="margin:0"><button class="secondary">View</button><button class="danger">Delete</button></div>`;el.querySelectorAll('button')[0].onclick=()=>{switchView('createView');preview(b)};el.querySelectorAll('button')[1].onclick=()=>{if(confirm('Delete this bill?')){bills=bills.filter(x=>x.id!==b.id);saveStore();renderHistory()}};box.append(el)})}
+$('newTab').onclick=()=>switchView('createView');$('historyTab').onclick=()=>{switchView('historyView');renderHistory()};$('settingsTab').onclick=()=>{switchView('settingsView');fillSettings()};
+$('saveSettings').onclick=()=>{settings={shopName:$('setShopName').value.trim(),shopPhone:$('setShopPhone').value.trim(),shopAddress:$('setShopAddress').value.trim()};saveStore();fillSettings();alert('Shop details saved.')};
+$('exportData').onclick=()=>{let blob=new Blob([JSON.stringify({settings,bills},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='dharm-bill-backup.json';a.click();URL.revokeObjectURL(a.href)};
+$('importData').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(!Array.isArray(d.bills))throw Error();bills=d.bills;settings=d.settings||settings;saveStore();fillSettings();renderHistory();alert('Backup imported.')}catch{alert('Invalid backup file.')}};
+$('billDate').value=today();fillSettings();$('shopName').value=settings.shopName||'';$('shopPhone').value=settings.shopPhone||'';$('shopAddress').value=settings.shopAddress||'';addItem();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>

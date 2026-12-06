@@ -1,0 +1,39 @@
+{
+  "name": "dharm-bill-maker-windows",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DHARM BILL MAKER for Windows 10/11",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.dharmcollection.billmaker",
+    "productName": "DHARM BILL MAKER",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.cjs",
+      "index.html",
+      "manifest.webmanifest",
+      "sw.js"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "artifactName": "DHARM-BILL-MAKER-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    }
+  }
+}

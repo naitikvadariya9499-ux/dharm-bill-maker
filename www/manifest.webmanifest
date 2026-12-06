@@ -1,0 +1,9 @@
+{
+  "name":"DHARM BILL MAKER",
+  "short_name":"Dharm Bills",
+  "start_url":"./index.html",
+  "display":"standalone",
+  "background_color":"#f3f6fb",
+  "theme_color":"#174ea6",
+  "description":"Billing app for Dharm Collection"
+}
